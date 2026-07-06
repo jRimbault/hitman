@@ -1,19 +1,43 @@
+/* Hitman le Soundboard — stylesheet
+ *
+ * Mobile-first. Sepia/rust identity of the dubbed "Hitman le Cobra" nanar:
+ * rust cards on warm grey, a per-card key badge, and a fluid grid that drops
+ * to a single column on phones. Each card plays on tap (click handler in
+ * src/main.ts) as well as via its keyboard key, so the layout must work with
+ * touch, not just a physical keyboard.
+ *
+ * Layout map:
+ *   .page-title   photo + heading
+ *   .ofc          usage hint (tap or key)
+ *   ul.words      responsive grid of quote cards
+ *   li            [ strong = key badge | .words-text = quote ]
+ */
+
 * {
   font-family: sans-serif;
+  box-sizing: border-box;
 }
 
 :root {
   --background: #dddddd;
   --accent: #873C11;
   --muted: #87713b;
+
+  --radius: 6px;
+  --tap: 44px; /* minimum touch-target size */
 }
 
 html {
   background-color: var(--background);
 }
 
+body {
+  margin: 0;
+}
+
 .page-content {
   width: 90%;
+  max-width: 900px;
   margin: auto;
 }
 
@@ -26,47 +50,70 @@ html {
   border: 2px solid var(--accent);
   border-radius: 50%;
   width: 200px;
+  max-width: 60vw; /* shrink the portrait on narrow screens */
+  height: auto;
 }
 
 .page-title h1 {
   color: var(--accent);
-  font-size: 3em;
-  margin: 0;
+  font-size: clamp(2rem, 9vw, 3em); /* keep the title on one/two lines on phones */
+  margin: 0.3em 0 0;
 }
 
 .ofc {
   color: var(--muted);
-  margin: 0 0 2em 0;
+  margin: 0.5em 0 2em 0;
   text-align: center;
 }
 
+/* Fluid card grid: one column on phones, two on wider viewports. Replaces the
+ * old inline-block flow whose fixed `min-width: 370px` cards overflowed the
+ * viewport and forced horizontal scrolling on any phone. */
 .words {
   list-style-type: none;
-  margin: 2em 0;
-  text-align: center;
+  margin: 2em 0 3em;
+  padding: 0;
+  display: grid;
+  gap: 1em;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 720px) {
+  .words {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .words li {
+  display: flex;
+  align-items: stretch;
+  min-height: var(--tap);
   background: var(--accent);
   border: 1px solid var(--accent);
+  border-radius: var(--radius);
   color: var(--background);
-  display: inline-block;
-  height: 2.3em;
-  line-height: 2.3em;
-  margin: 0 2em 2em 0;
-  min-width: 370px;
-  text-align: left;
+  overflow: hidden;
   cursor: pointer;
+  text-align: left;
 }
 
+/* Key badge: fixed square column so cards align and the target stays tappable. */
 .words li strong {
+  flex: 0 0 var(--tap);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: var(--background);
   color: var(--accent);
   font-size: 1.2em;
   font-weight: bold;
-  display: inline-block;
-  margin-right: .5em;
-  height: 100%;
-  width: 30px;
-  text-align: center;
+}
+
+/* Quote text: fills the rest, wraps freely so long lines don't overflow. */
+.words-text {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 0.5em 0.8em;
+  overflow-wrap: anywhere;
 }

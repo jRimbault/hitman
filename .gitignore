@@ -1,4 +1,7 @@
 .idea
 tsconfig.tsbuildinfo
 node_modules/
-package-lock.json
+
+# Build output — rebuilt by CI (see .github/workflows/deploy.yml).
+js/
+_site/

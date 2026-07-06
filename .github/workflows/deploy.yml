@@ -1,0 +1,59 @@
+name: Deploy to GitHub Pages
+
+# Build the bundle and publish the static site to GitHub Pages on every push to
+# master. Set Settings > Pages > Source to "GitHub Actions" so this workflow is
+# the deployment source (instead of serving the branch directly).
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Allow only one in-flight Pages deployment; let a running one finish.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build bundle
+        run: npm run build
+
+      # webpack emits into js/; assemble the servable files into _site so the
+      # Pages artifact excludes sources, node_modules, and tooling.
+      - name: Assemble site
+        run: |
+          mkdir -p _site
+          cp -r index.html css js img sounds _site/
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

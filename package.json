@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "description": "Les répliques de votre nanar préféré à portée de clic.",
   "scripts": {
-    "start:serve": "webpack-dev-server --open",
-    "build:watch": "webpack --watch",
-    "build": "cross-env NODE_ENV=production webpack"
+    "start:serve": "webpack serve --mode development --open",
+    "build:watch": "webpack --mode development --watch",
+    "build": "webpack --mode production"
   },
   "repository": {
     "type": "git",
@@ -22,11 +22,10 @@
   },
   "homepage": "https://github.com/jRimbault/hitman#readme",
   "devDependencies": {
-    "cross-env": "^6.0.3",
-    "ts-loader": "^6.2.0",
-    "typescript": "^3.7.0",
-    "webpack": "^4.41.1",
-    "webpack-cli": "^3.3.9",
-    "webpack-dev-server": "^3.8.2"
+    "ts-loader": "^9.5.1",
+    "typescript": "^5.7.2",
+    "webpack": "^5.97.1",
+    "webpack-cli": "^6.0.1",
+    "webpack-dev-server": "^5.2.0"
   }
 }
